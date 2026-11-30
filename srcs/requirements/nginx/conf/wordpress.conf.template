@@ -1,0 +1,41 @@
+server {
+    listen 443 ssl;
+    server_name ${DOMAIN_NAME};
+
+    root /var/www/html;
+    index index.php;
+
+    ssl_certificate /etc/nginx/tls/server.crt;
+    ssl_certificate_key /etc/nginx/tls/server.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_tickets off;
+
+    server_tokens off;
+    client_max_body_size 64m;
+
+    location ~* (^|/)(wp-config|wp-salts)\.php$ {
+        deny all;
+    }
+
+    location ~ /\.(?!well-known/).* {
+        deny all;
+    }
+
+    location ~* ^/wp-content/uploads/.*\.php$ {
+        deny all;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    location ~ \.php$ {
+        try_files $uri =404;
+
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param HTTPS on;
+
+        fastcgi_pass wordpress:9000;
+    }
+}
