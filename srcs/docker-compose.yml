@@ -53,6 +53,23 @@ services:
       - wordpress_data:/var/www/html
     tmpfs:
       - /run/wordpress
+  nginx:
+    image: nginx:inception
+    build:
+      context: ./requirements/nginx
+      dockerfile: Dockerfile
+    pull_policy: build
+    restart: unless-stopped
+    depends_on:
+      - wordpress
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:?DOMAIN_NAME is required}
+    ports:
+      - "443:443"
+    networks:
+      - internal
+    volumes:
+      - wordpress_data:/var/www/html:ro
 
 networks:
   internal:
