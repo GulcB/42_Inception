@@ -69,46 +69,12 @@ if [ ! -f "$marker" ]; then
 
     echo "Initializing MariaDB data directory..."
 
-    mariadb-install-db \
-        --user=mysql \
-        --datadir=/var/lib/mysql \
-        --auth-root-authentication-method=normal \
-        --skip-test-db
+    init_sql="$(mktemp /run/mysqld/inception-init.XXXXXX)"
+    trap 'rm -f "$init_sql"' EXIT
 
-    mariadbd --user=mysql --skip-networking --console &
-    bootstrap_pid=$!
+    cat > "$init_sql" <<SQL
+FLUSH PRIVILEGES;
 
-    cleanup() {
-        kill -TERM "$bootstrap_pid" 2>/dev/null || true
-        wait "$bootstrap_pid" 2>/dev/null || true
-    }
-
-    trap cleanup EXIT
-    trap 'exit 1' HUP INT TERM
-
-    ready=0
-
-    for attempt in $(seq 1 30); do
-        if mariadb --protocol=socket -u root \
-            -N -s -e "SELECT 1" >/dev/null 2>&1; then
-            ready=1
-            break
-        fi
-
-        if ! kill -0 "$bootstrap_pid" 2>/dev/null; then
-            echo "MariaDB exited during initialization" >&2
-            exit 1
-        fi
-
-        sleep 1
-    done
-
-    if [ "$ready" -ne 1 ]; then
-        echo "MariaDB initialization timed out" >&2
-        exit 1
-    fi
-
-    mariadb --protocol=socket -u root <<SQL
 ALTER USER 'root'@'localhost'
     IDENTIFIED BY '${root_password}';
 
@@ -127,10 +93,18 @@ DROP USER IF EXISTS 'root'@'$(hostname)';
 FLUSH PRIVILEGES;
 SQL
 
-    kill -TERM "$bootstrap_pid"
-    wait "$bootstrap_pid"
+    chown mysql:mysql "$init_sql"
+    chmod 0600 "$init_sql"
 
-    trap - EXIT HUP INT TERM
+    mariadb-install-db \
+        --user=mysql \
+        --datadir=/var/lib/mysql \
+        --auth-root-authentication-method=normal \
+        --skip-test-db \
+        --extra-file="$init_sql"
+
+    rm -f "$init_sql"
+    trap - EXIT
 
     touch "$marker"
     chown mysql:mysql "$marker"
