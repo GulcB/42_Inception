@@ -17,7 +17,7 @@ check-env:
 
 prepare: check-env
 	@set -eu; \
-	  . ./$(ENV_FILE); \
+	  HOST_LOGIN="$$(sed -n 's/^HOST_LOGIN=//p' $(ENV_FILE))"; \
 	  test "$${HOST_LOGIN:-}" = "$$(id -un)" || { echo "HOST_LOGIN must match the VM user"; exit 1; }; \
 	  sudo install -d -m 0755 "/home/$$HOST_LOGIN/data"
 
