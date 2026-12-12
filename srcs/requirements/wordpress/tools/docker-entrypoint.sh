@@ -44,10 +44,8 @@ if [ ! -f /var/www/html/wp-includes/version.php ]; then
     cp -a /usr/src/wordpress/. /var/www/html/
 fi
 
-if [ ! -f /var/www/html/wp-config.php ]; then
-    cp /usr/local/share/inception/wp-config.php \
-        /var/www/html/wp-config.php
-fi
+cp /usr/local/share/inception/wp-config.php \
+    /var/www/html/wp-config.php
 
 if [ ! -f /var/www/html/wp-salts.php ]; then
     (
