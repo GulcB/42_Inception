@@ -83,7 +83,7 @@ if ! runuser -u www-data -- wp core is-installed --quiet; then
         --admin_user="$WP_ADMIN_USER" \
         --admin_email="$WP_ADMIN_EMAIL" \
         --skip-email \
-        --prompt=admin_password < /run/secrets/wp_admin_password
+        --prompt=admin_password < /run/secrets/wp_admin_password > /dev/null
 fi
 
 if ! runuser -u www-data -- \
