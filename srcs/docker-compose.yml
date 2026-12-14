@@ -19,11 +19,17 @@ services:
     volumes:
       - mariadb_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=\"$$(cat /run/secrets/db_root_password)\" mariadb --protocol=socket -u root -N -s -e 'SELECT 1' 2>/dev/null | grep -qx 1"]
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$(cat /run/secrets/db_root_password)"
+          mariadb --protocol=socket -u root -N -s
+          -e 'SELECT 1' 2>/dev/null | grep -qx 1
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 40s
+
   wordpress:
     image: wordpress:inception
     build:
@@ -55,11 +61,16 @@ services:
     tmpfs:
       - /run/wordpress
     healthcheck:
-      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      test:
+        - CMD
+        - php
+        - -r
+        - "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"
       interval: 5s
       timeout: 3s
       retries: 5
       start_period: 60s
+
   nginx:
     image: nginx:inception
     build:

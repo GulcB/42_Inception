@@ -6,6 +6,14 @@ if [ "${1:-}" != "php-fpm8.2" ]; then
 fi
 
 : "${DOMAIN_NAME:?DOMAIN_NAME is required}"
+: "${MYSQL_DATABASE:?MYSQL_DATABASE is required}"
+: "${MYSQL_USER:?MYSQL_USER is required}"
+: "${WP_SITE_TITLE:?WP_SITE_TITLE is required}"
+: "${WP_ADMIN_USER:?WP_ADMIN_USER is required}"
+: "${WP_ADMIN_EMAIL:?WP_ADMIN_EMAIL is required}"
+: "${WP_USER:?WP_USER is required}"
+: "${WP_USER_EMAIL:?WP_USER_EMAIL is required}"
+
 HTTPS_PORT="${HTTPS_PORT:-443}"
 export HTTPS_PORT
 
@@ -14,14 +22,6 @@ WP_URL="https://$DOMAIN_NAME"
 if [ "$HTTPS_PORT" != "443" ]; then
     WP_URL="$WP_URL:$HTTPS_PORT"
 fi
-
-: "${MYSQL_DATABASE:?MYSQL_DATABASE is required}"
-: "${MYSQL_USER:?MYSQL_USER is required}"
-: "${WP_SITE_TITLE:?WP_SITE_TITLE is required}"
-: "${WP_ADMIN_USER:?WP_ADMIN_USER is required}"
-: "${WP_ADMIN_EMAIL:?WP_ADMIN_EMAIL is required}"
-: "${WP_USER:?WP_USER is required}"
-: "${WP_USER_EMAIL:?WP_USER_EMAIL is required}"
 
 case "$(printf '%s' "$WP_ADMIN_USER" | tr '[:upper:]' '[:lower:]')" in
     *admin*)
