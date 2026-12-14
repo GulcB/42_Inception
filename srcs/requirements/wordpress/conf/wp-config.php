@@ -15,9 +15,17 @@ require __DIR__ . '/wp-salts.php';
 
 $table_prefix = 'wp_';
 
-define('WP_HOME', 'https://' . getenv('DOMAIN_NAME'));
-define('WP_SITEURL', 'https://' . getenv('DOMAIN_NAME'));
+$domain = getenv('DOMAIN_NAME');
+$port = getenv('HTTPS_PORT') ?: '443';
 
+$url = 'https://' . $domain;
+
+if ($port !== '443') {
+    $url .= ':' . $port;
+}
+
+define('WP_HOME', $url);
+define('WP_SITEURL', $url);
 define('DISALLOW_FILE_EDIT', true);
 
 if (!defined('ABSPATH')) {

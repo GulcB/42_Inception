@@ -33,11 +33,11 @@ server {
     location ~ \.php$ {
         try_files $uri =404;
 
-        include fastcgi_params;
+        include /etc/nginx/inception_fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_param HTTPS on;
 
         set $wordpress_backend wordpress:9000;
- 	 fastcgi_pass $wordpress_backend;
+        fastcgi_pass $wordpress_backend;
     }
 }

@@ -6,6 +6,15 @@ if [ "${1:-}" != "php-fpm8.2" ]; then
 fi
 
 : "${DOMAIN_NAME:?DOMAIN_NAME is required}"
+HTTPS_PORT="${HTTPS_PORT:-443}"
+export HTTPS_PORT
+
+WP_URL="https://$DOMAIN_NAME"
+
+if [ "$HTTPS_PORT" != "443" ]; then
+    WP_URL="$WP_URL:$HTTPS_PORT"
+fi
+
 : "${MYSQL_DATABASE:?MYSQL_DATABASE is required}"
 : "${MYSQL_USER:?MYSQL_USER is required}"
 : "${WP_SITE_TITLE:?WP_SITE_TITLE is required}"
@@ -78,7 +87,7 @@ if ! runuser -u www-data -- wp core is-installed --quiet; then
     echo "Installing WordPress..."
 
     runuser -u www-data -- wp core install \
-        --url="https://$DOMAIN_NAME" \
+        --url="$WP_URL" \
         --title="$WP_SITE_TITLE" \
         --admin_user="$WP_ADMIN_USER" \
         --admin_email="$WP_ADMIN_EMAIL" \

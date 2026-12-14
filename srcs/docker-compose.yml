@@ -36,6 +36,7 @@ services:
         condition: service_healthy
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME:?DOMAIN_NAME is required}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
       MYSQL_DATABASE: ${MYSQL_DATABASE:?MYSQL_DATABASE is required}
       MYSQL_USER: ${MYSQL_USER:?MYSQL_USER is required}
       WP_SITE_TITLE: ${WP_SITE_TITLE:?WP_SITE_TITLE is required}
@@ -64,8 +65,9 @@ services:
       - wordpress
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME:?DOMAIN_NAME is required}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
     ports:
-      - "443:443"
+      - "${HTTPS_PORT:-443}:443"
     networks:
       - internal
     volumes:
