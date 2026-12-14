@@ -54,6 +54,12 @@ services:
       - wordpress_data:/var/www/html
     tmpfs:
       - /run/wordpress
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 60s
   nginx:
     image: nginx:inception
     build:
@@ -62,7 +68,8 @@ services:
     pull_policy: build
     restart: unless-stopped
     depends_on:
-      - wordpress
+      wordpress:
+        condition: service_healthy
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME:?DOMAIN_NAME is required}
       HTTPS_PORT: ${HTTPS_PORT:-443}
