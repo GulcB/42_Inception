@@ -24,7 +24,7 @@ setup: check-env
 prepare: check-env
 	@set -eu; \
 	  HOST_LOGIN="$$(sed -n 's/^HOST_LOGIN=//p' $(ENV_FILE))"; \
-	  sh "$(SETUP_SCRIPT)" "$$HOST_LOGIN" check
+	  sh "$(SETUP_SCRIPT)" "$$HOST_LOGIN" setup
 
 
 config: check-env
