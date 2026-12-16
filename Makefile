@@ -15,7 +15,7 @@ COMPOSE := $(DOCKER) compose --project-directory $(SRC_DIR) --env-file $(ENV_FIL
 all: up
 
 check-env:
-	@test -f "$(ENV_FILE)" || { echo "Missing $(ENV_FILE): copy $(SRC_DIR)/.env.example to $(ENV_FILE)"; exit 1; }
+	@test -f "$(ENV_FILE)" || { echo "Error: Missing $(ENV_FILE)"; exit 1; }
 
 setup: check-env
 	@set -eu; \
