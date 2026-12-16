@@ -1,3 +1,4 @@
+
 SHELL := /bin/sh
 .DEFAULT_GOAL := all
 
@@ -9,7 +10,7 @@ SETUP_SCRIPT := $(SRC_DIR)/tools/setup-docker.sh
 DOCKER ?= sudo docker
 COMPOSE := $(DOCKER) compose --project-directory $(SRC_DIR) --env-file $(ENV_FILE) -f $(COMPOSE_FILE)
 
-.PHONY: all check-env setup prepare config build up down ps logs
+.PHONY: all check-env setup config build up down ps logs
 
 all: up
 
@@ -21,19 +22,13 @@ setup: check-env
 	  HOST_LOGIN="$$(sed -n 's/^HOST_LOGIN=//p' $(ENV_FILE))"; \
 	  sh "$(SETUP_SCRIPT)" "$$HOST_LOGIN" setup
 
-prepare: check-env
-	@set -eu; \
-	  HOST_LOGIN="$$(sed -n 's/^HOST_LOGIN=//p' $(ENV_FILE))"; \
-	  sh "$(SETUP_SCRIPT)" "$$HOST_LOGIN" setup
-
-
 config: check-env
 	@$(COMPOSE) config --quiet
 
-build: prepare
+build: setup
 	@$(COMPOSE) build
 
-up: prepare
+up: setup
 	@$(COMPOSE) up -d --build
 
 down: check-env
